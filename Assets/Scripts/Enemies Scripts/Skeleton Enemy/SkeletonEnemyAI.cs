@@ -10,7 +10,7 @@ public class SkeletonEnemyAI2D : MonoBehaviour
     public Vector2 eyeOffset = new Vector2(0, 0.5f);
     public LayerMask visionMask;
     public float attackDuration = 1f;
-
+    private float attackDirection; // Track direction when attack starts    
     #endregion
 
     #region  Private Variables
@@ -81,13 +81,16 @@ public class SkeletonEnemyAI2D : MonoBehaviour
         if (state == State.Chase)
         {
             float sqrDist = ((Vector2)player.position - (Vector2)transform.position).sqrMagnitude;
-            // Transition to Attack if within range
             if (sqrDist <= attackRange * attackRange)
             {
+                // Capture direction when attacking
+                attackDirection = Mathf.Sign(player.position.x - transform.position.x);
+                FlipScaleX(attackDirection); // Ensure correct facing direction
+                
                 state = State.Attack;
                 attackTimer = attackDuration;
                 if(CanAttackPlayer())
-                enemyAttack.Attack();
+                    enemyAttack.Attack();
             }
             // Transition to Idle if player is too far
             else if (sqrDist > chaseRange * chaseRange)
@@ -183,11 +186,14 @@ public class SkeletonEnemyAI2D : MonoBehaviour
     #region Flip Logic
     private void FlipScaleX(float dir)
     {
+        // Prevent flipping if already facing the correct direction
+        if (Mathf.Sign(transform.localScale.x) == Mathf.Sign(dir))
+            return;
+
         Vector3 scale = transform.localScale;
         scale.x = defaultScaleX * dir;
         transform.localScale = scale;
 
-        // Flip HUD to match enemy direction
         if (hudController != null)
             hudController.MatchParentDirection(dir);
     }
@@ -258,6 +264,7 @@ public class SkeletonEnemyAI2D : MonoBehaviour
         }
     }
     #endregion
+    #region  Gizmos Settings
     void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
@@ -272,7 +279,7 @@ public class SkeletonEnemyAI2D : MonoBehaviour
             Gizmos.DrawLine(pointA.position, pointB.position);
         }
     }
-
+    #endregion
 #if UNITY_EDITOR
     void OnValidate()
     {
