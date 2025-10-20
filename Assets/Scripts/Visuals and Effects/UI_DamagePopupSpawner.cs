@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class DamagePopupSpawner : MonoBehaviour
+public class UI_DamagePopupSpawner : MonoBehaviour
 {
     [SerializeField] private GameObject popupPrefab;
     [SerializeField] private Transform popupSpawnPoint;

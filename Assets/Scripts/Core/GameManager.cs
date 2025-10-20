@@ -16,6 +16,7 @@ public class GameManager : MonoBehaviour
     private int deathCount = 0;  // Tracks deaths for ad timing
 
     public event Action<int> OnCoinChanged;
+    public event Action OnCoinCollected;
 
     // Awake ensures Singleton behavior
     private void Awake()
@@ -38,6 +39,7 @@ public class GameManager : MonoBehaviour
     {
         Coins++;
         OnCoinChanged?.Invoke(Coins);
+        OnCoinCollected?.Invoke();
         // Score += 10;  // Each coin adds 10 points
         // if (Coins % 100 == 0)  // Extra life every 100 coins
         // {

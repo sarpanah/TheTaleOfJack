@@ -32,11 +32,13 @@ public class PlayerHealthManager : MonoBehaviour
     private Rigidbody2D rb;
     private float knockbackTimer;
     public event Action<int, int> OnHealthChanged;
+    public event Action OnHerbCollected;
 
     private void Awake()
     {
         currentHealth = maxHealth;
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        OnHerbCollected?.Invoke();
         isDead = false;
 
         rb = GetComponent<Rigidbody2D>();
@@ -112,6 +114,7 @@ public class PlayerHealthManager : MonoBehaviour
         if (isDead) return;
         currentHealth = Mathf.Min(currentHealth + healAmount, maxHealth);
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        OnHerbCollected?.Invoke();
     }
 
     private void TriggerFeedbackEffects()

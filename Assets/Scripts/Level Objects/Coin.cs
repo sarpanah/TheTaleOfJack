@@ -1,8 +1,18 @@
+using System;
 using UnityEngine;
 
 public class Coin : MonoBehaviour
 {
+    [SerializeField] Transform player;
 
+
+    void Awake()
+    {
+        if (player == null)
+        {
+            player = GameObject.FindGameObjectWithTag("Player").transform;
+        }
+    }
     public float throwForce = 5f;
     private void OnTriggerEnter2D(Collider2D collision)
     {
