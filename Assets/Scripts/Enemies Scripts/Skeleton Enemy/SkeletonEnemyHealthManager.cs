@@ -5,7 +5,7 @@ using UnityEngine.Timeline;
 /// <summary>
 /// Manages the health, damage reactions, and death behavior for a Skeleton enemy.
 /// </summary>
-public class SkeletonEnemyHealthManager : MonoBehaviour
+public class SkeletonEnemyHealthManager : MonoBehaviour, IDamageable
 {
     [Header("Health Settings")]    
     [Tooltip("Maximum health of the skeleton.")]
@@ -53,7 +53,8 @@ public class SkeletonEnemyHealthManager : MonoBehaviour
     /// Applies damage to the skeleton. Triggers hit animation and checks for death.
     /// </summary>
     /// <param name="damageAmount">Amount of damage to apply.</param>
-    public void TakeDamage(int damageAmount)
+    /// <param name="hitDirection">Direction from attacker to this enemy (for knockback).</param>
+    public void TakeDamage(int damageAmount, Vector2 hitDirection)
     {
         if (isDead) return;
 

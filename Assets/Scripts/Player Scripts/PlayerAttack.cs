@@ -141,19 +141,15 @@ public class PlayerAttack : MonoBehaviour
 
         bool hitSuccess = false;
 
-        if (collision.CompareTag("Enemy"))
+        if (collision.TryGetComponent<IDamageable>(out var damageable))
         {
-            var enemyHealth = collision.GetComponent<SkeletonEnemyHealthManager>();
-            if (enemyHealth != null)
-            {
-
-                float enemyVsPlayerDistance = Vector2.Distance(collision.gameObject.transform.position, transform.position);
-                int damage = GetDamageBasedOnDistance(enemyVsPlayerDistance);
-                enemyHealth.TakeDamage(damage);
-                hitSuccess = true;
-                Debug.Log(damage);
-                
-            }
+            float enemyVsPlayerDistance = Vector2.Distance(collision.transform.position, transform.position);
+            int damage = GetDamageBasedOnDistance(enemyVsPlayerDistance);
+            Vector2 hitDirection = (collision.transform.position - transform.position).normalized;
+            
+            damageable.TakeDamage(damage, hitDirection);  // Use the interface!
+            hitSuccess = true;
+            Debug.Log(damage);
         }
 
         if (collision.CompareTag("Box"))
@@ -171,9 +167,9 @@ public class PlayerAttack : MonoBehaviour
             HitStopManager.Instance.TriggerHitStop(hitStopDuration);
         }
 
-        // Uncomment to trigger camera shake and vibration on a successful hit:
         if (hitSuccess) TriggerFeedbackEffects();
     }
+
 
     private int GetDamageBasedOnDistance(float distance)
     {
