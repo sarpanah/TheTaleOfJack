@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(Animator))]
 public class PlayerMovement : MonoBehaviour
@@ -42,6 +43,9 @@ public class PlayerMovement : MonoBehaviour
     [Header("Climbing Settings")]
     [SerializeField] private float climbSpeed = 3f;
 
+    [Header("Input System")]
+    [SerializeField] private InputActionAsset inputActions;
+
     #endregion
 
     #region Private Variables
@@ -66,6 +70,10 @@ public class PlayerMovement : MonoBehaviour
     private bool wasGrounded;
     private float timeSinceJump = 0f; // Tracks time since last jump to delay fall transition
 
+    // Input System actions
+    private InputAction moveAction;
+    private InputAction jumpAction;
+
     #endregion
 
     #region Unity Methods
@@ -75,6 +83,25 @@ public class PlayerMovement : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         rb.gravityScale = baseGravityScale;
+
+        // Setup Input System actions
+        if (inputActions != null)
+        {
+            var playerMap = inputActions.FindActionMap("Player");
+            if (playerMap != null)
+            {
+                moveAction = playerMap.FindAction("Move");
+                jumpAction = playerMap.FindAction("Jump");
+                moveAction?.Enable();
+                jumpAction?.Enable();
+            }
+        }
+    }
+
+    private void OnDestroy()
+    {
+        moveAction?.Disable();
+        jumpAction?.Disable();
     }
 
     private void Update()
@@ -157,10 +184,19 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleInput()
     {
-        if (!moveLeftButton || !moveRightButton || !moveUpButton || !moveDownButton) return;
-
-        movement.x = moveLeftButton.isPressed ? -1f : moveRightButton.isPressed ? 1f : 0f;
-        movement.y = moveUpButton.isPressed ? 1f : moveDownButton.isPressed ? -1f : 0f;
+        // Input System (Keyboard/Gamepad) - primary
+        if (moveAction != null && moveAction.enabled)
+        {
+            Vector2 inputMove = moveAction.ReadValue<Vector2>();
+            movement.x = inputMove.x;
+            movement.y = inputMove.y;
+        }
+        // Touch Controls - fallback
+        else if (moveLeftButton && moveRightButton && moveUpButton && moveDownButton)
+        {
+            movement.x = moveLeftButton.isPressed ? -1f : moveRightButton.isPressed ? 1f : 0f;
+            movement.y = moveUpButton.isPressed ? 1f : moveDownButton.isPressed ? -1f : 0f;
+        }
 
         if (isTouchingWall && MovingTowardsWall() && !isClimbing)
             movement.x = 0f;
@@ -253,7 +289,19 @@ public class PlayerMovement : MonoBehaviour
             coyoteTimeCounter -= Time.deltaTime;
         }
 
-        if (jumpButton && jumpButton.isPressed)
+        // Input System jump (Keyboard/Gamepad)
+        bool jumpPressed = false;
+        if (jumpAction != null && jumpAction.enabled)
+        {
+            jumpPressed = jumpAction.IsPressed();
+        }
+        // Touch jump fallback
+        else if (jumpButton != null)
+        {
+            jumpPressed = jumpButton.isPressed;
+        }
+
+        if (jumpPressed)
         {
             if (jumpButtonReleased)
             {

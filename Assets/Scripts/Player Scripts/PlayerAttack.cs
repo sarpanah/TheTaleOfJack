@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// Handles player attack logic, including hitbox management, cooldowns, fatigue, and feedback effects.
@@ -20,9 +21,8 @@ public class PlayerAttack : MonoBehaviour
     [SerializeField] private string nonCollisionLayerName = "Ignore Raycast";
 
     [Header("Input")]
-    [SerializeField] private TouchButton attackButton;        // Reference to the attack button
-    private bool wasAttackPressedLastFrame = false;  // For edge detection
-
+    [SerializeField] private TouchButton attackButton;        // Reference to the attack button (touch fallback)
+    [SerializeField] private InputActionAsset inputActions;   // Input System actions
 
     [Header("Hit Stop Settings")]
     [SerializeField] private float hitStopDuration = 0.1f;    // Duration of hit stop in seconds (100ms default)
@@ -34,6 +34,10 @@ public class PlayerAttack : MonoBehaviour
     private PlayerHealthManager playerHealthManager;
     private Animator            animator;
 
+    // Input System action
+    private InputAction attackAction;
+    private bool wasAttackPressedLastFrame = false;  // For edge detection
+
     public event System.Action<int, int> OnFatigueChanged;  // current, max
     public event System.Action OnFatigueAttackAttempt;      // New event for fatigue attack attempt
 
@@ -43,6 +47,25 @@ public class PlayerAttack : MonoBehaviour
     {
         InitializeComponents();
         CacheOriginalSettings();
+        SetupInputActions();
+    }
+
+    private void SetupInputActions()
+    {
+        if (inputActions != null)
+        {
+            var playerMap = inputActions.FindActionMap("Player");
+            if (playerMap != null)
+            {
+                attackAction = playerMap.FindAction("Attack");
+                attackAction?.Enable();
+            }
+        }
+    }
+
+    private void OnDestroy()
+    {
+        attackAction?.Disable();
     }
     
     private void InitializeComponents()
@@ -75,19 +98,27 @@ public class PlayerAttack : MonoBehaviour
     private void Update()
     {
         if (playerHealthManager == null || playerHealthManager.isDead) return;
-        if (attackButton == null || animator == null)             return;
+        if (animator == null) return;
 
         // Reset fatigue counter if enough time has passed since last attack
         if (Time.time - lastAttackTime >= restTime && fatigueCounter > 0)
-{
-    fatigueCounter = 0;
-    OnFatigueChanged?.Invoke(fatigueCounter, MaxFatigue);
-}
+        {
+            fatigueCounter = 0;
+            OnFatigueChanged?.Invoke(fatigueCounter, MaxFatigue);
+        }
 
-
-        // Detect initial button press
-        bool isAttackJustPressed = attackButton.isPressed && !wasAttackPressedLastFrame;
-        wasAttackPressedLastFrame = attackButton.isPressed;
+        // Detect initial button press - Input System (Keyboard/Gamepad) primary
+        bool isAttackJustPressed = false;
+        if (attackAction != null && attackAction.enabled)
+        {
+            isAttackJustPressed = attackAction.WasPressedThisFrame();
+        }
+        // Touch fallback
+        else if (attackButton != null)
+        {
+            isAttackJustPressed = attackButton.isPressed && !wasAttackPressedLastFrame;
+            wasAttackPressedLastFrame = attackButton.isPressed;
+        }
 
         if (isAttackJustPressed)
         {

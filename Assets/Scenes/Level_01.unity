@@ -77274,6 +77274,7 @@ MonoBehaviour:
   moveUpButton: {fileID: 362162348}
   moveDownButton: {fileID: 1346319288}
   climbSpeed: 3
+  inputActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
 --- !u!95 &2090862951
 Animator:
   serializedVersion: 7
@@ -77378,6 +77379,7 @@ MonoBehaviour:
   nonCollisionTag: NoCollision
   nonCollisionLayerName: NoCollision
   attackButton: {fileID: 1968087014}
+  inputActions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   hitStopDuration: 0.1
 --- !u!114 &2090862955
 MonoBehaviour:
